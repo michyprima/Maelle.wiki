@@ -31,8 +31,15 @@ also true of a DSi running DS software, unless noted. See [Hardware notes](Home)
   polygons, from vertices rounded to pixels. The DS only covers them because it draws edge pixels fully when
   anti-aliasing or edge marking is on. Pearl uses DISP3DCNT 0x39. Edge marking would otherwise outline each gap in black
   ([`cba0f94`](https://github.com/michyprima/Maelle/commit/cba0f94)).
-- **The equal depth test has a margin.** Decals drawn with it, like Link's shadow in Phantom Hourglass, are cut and blink
-  if depths are compared exactly ([`a4ed320`](https://github.com/michyprima/Maelle/commit/a4ed320)).
+- **The equal depth test has a margin, with two ends.** It's ±0x200 in Z and ±0xFF in W. Decals drawn with it, like
+  Link's shadow in Phantom Hourglass, are cut and blink if depths are compared exactly
+  ([`a4ed320`](https://github.com/michyprima/Maelle/commit/a4ed320)). A GPU renderer that only tests the near end, with
+  "nearer or equal", draws over everything farther too. Portrait of Ruin's Invisible Man then gets a box around him
+  ([`2671588`](https://github.com/michyprima/Maelle/commit/2671588)).
+- **Toon and highlight polygons multiply the texture's alpha by the polygon's,** like modulated ones. With A3I5 or A5I3
+  textures they can have both opaque and translucent pixels at full polygon alpha. A renderer that draws those in two
+  passes needs both for these modes too. Phantom Hourglass's Force Gems are all translucent texels and vanish without
+  the second one ([`9af5e8e`](https://github.com/michyprima/Maelle/commit/9af5e8e)).
 - **High-res rendering and texture atlases don't mix.** The DS samples native pixel corners, so the last row or column of
   a flat polygon stops short of the neighbouring image in an atlas. Rendering at 2x samples halfway into that last
   pixel and reaches the neighbour's first texel. Ultimate Mortal Kombat's fight backgrounds then showed long
@@ -45,6 +52,17 @@ also true of a DSi running DS software, unless noted. See [Hardware notes](Home)
   0x4000330-0x40003FF, and its 3D menu text only shows if the reset value is the far plane
   ([`882a49e`](https://github.com/michyprima/Maelle/commit/882a49e)). melonDS also starts the clear polygon ID at 63.
   Maelle keeps 0 there, which is **unverified** either way.
+- **Polygons are sorted before drawing.** Solid ones come first, then translucent ones, each by bottom Y and then top Y,
+  otherwise in the order they were sent. `SWAP_BUFFERS` bit 0 leaves the translucent ones in sent order (GBATEK; the
+  order within each group is melonDS's). Pokémon Black 2 sends its street lamps' polygons first instead of last on a few
+  frames, and without sorting their light flickers dark
+  ([`cd102a7`](https://github.com/michyprima/Maelle/commit/cd102a7)).
+- **Texture mappings can change once the frame is drawn.** The DS has finished its 3D lines by V-count 144 and starts
+  the next frame at 215, and games remap texture VRAM in between. Mario & Luigi: Bowser's Inside Story maps its texture
+  banks away at lines 168-170. A renderer on another thread has to finish reading textures before a remap takes effect
+  ([`5a70104`](https://github.com/michyprima/Maelle/commit/5a70104),
+  [`616bbcb`](https://github.com/michyprima/Maelle/commit/616bbcb)). Remapping also mustn't leave other banks unmapped
+  for a moment while another thread reads them ([`4ec58c0`](https://github.com/michyprima/Maelle/commit/4ec58c0)).
 - **GXSTAT bit 27 (busy) stays set from `SWAP_BUFFERS` until the swap at V-blank,** even once the FIFO is empty, because
   the engine is halted until then. Dragon Ball Kai Ultimate Butouden and Dragon Ball Origins 2 poll that bit to wait for
   the swap. If it clears early, they switch POWCNT1, VRAMCNT and DISPCAPCNT mid-frame and show bands at the top of
@@ -107,10 +125,24 @@ Still open: source A's alpha in blends, NDMA mode 9 started mid-frame, and wheth
 
 ## 2D engine
 
+- **BG0HOFS scrolls the 3D layer too,** when BG0 shows it. What comes in from outside the 256-pixel 3D image is
+  transparent (GBATEK, and melonDS does the same). Mario Kart DS holds its character select kart at a scroll of -46 and
+  slides it in and out this way ([`2767984`](https://github.com/michyprima/Maelle/commit/2767984)).
+- **POWCNT1's display swap (bit 15) applies line by line.** Phantom Hourglass slides its map between the screens by
+  setting it at line 191 and clearing it at a line that moves each frame
+  ([`9e43a8f`](https://github.com/michyprima/Maelle/commit/9e43a8f)).
 - **BG2 and BG3 rotation and scaling parameters start as the identity matrix.** Bitmap-mode homebrew relies on that and
   never writes them ([`d5deba9`](https://github.com/michyprima/Maelle/commit/d5deba9)).
 - On the GBA, transparent sprite pixels can still lower the priority under them, so rows with nothing opaque can't
   be skipped as they can on the DS ([`ffe09f8`](https://github.com/michyprima/Maelle/commit/ffe09f8)).
+
+## Timers
+
+- **A running timer reads FFFF until it overflows.** If the counter is worked out from the cycles left and rounds the
+  wrong way, it reads 0000 for up to a prescaler tick before the overflow sets its IRQ flag. The SDK's tick count takes
+  0000 with no flag as "no overflow yet" and comes out 65,536 ticks low, so the next alarm fires late. In Phantom
+  Hourglass each late alarm leaves the dungeon echo 80 samples further behind the capture, until after 10-15 minutes it
+  turns into a loud buzz ([`c99c9fc`](https://github.com/michyprima/Maelle/commit/c99c9fc)).
 
 ## Math registers
 
@@ -140,6 +172,20 @@ From GBATEK, melonDS and DeSmuME where noted, with no game or real hardware chec
 - **FLASH size can't be told from commands.** Spirit Tracks has a 1 MB chip and keeps a marker at 0xF4E00. Assuming 512 KB
   drops that write, and the game refuses to continue with a "could not be written" error. Reads past a chip's end read
   0xFF, like erased FLASH ([`93cf79a`](https://github.com/michyprima/Maelle/commit/93cf79a)).
+- **Save chips ignore writes that aren't enabled.** From GBATEK and ST's M95040 datasheet, with no test on real cards
+  ([`a18fcd7`](https://github.com/michyprima/Maelle/commit/a18fcd7),
+  [`d80c74b`](https://github.com/michyprima/Maelle/commit/d80c74b)):
+  - Every write, program and erase needs command 06 first, and the latch clears afterwards. In traces of 30 games, every
+    write follows a 06.
+  - 05 reads the write enable latch and the EEPROM/FRAM protection bits. Bits 4-7 read as set on 0.5 KB EEPROM. 01 sets
+    the protection.
+  - 0.5 KB EEPROM reads wrap at the chip's end, and writes wrap within their 16-byte page. Other EEPROM and FRAM
+    addresses mirror past the chip's size.
+  - On FLASH, 02 (page program) only clears bits, DB erases a 256-byte page, D8 erases a 64 KB sector, and 0B reads
+    after a dummy byte. Daigassou! Band-Brothers DX saves with erase and page program.
+- **A blank save chip reads 0xFF.** Final Fantasy Crystal Chronicles: Ring of Fates only reads its EEPROM until it first
+  saves, so an emulator that waits for a write to detect the chip still has to answer 0xFF
+  ([`67ac705`](https://github.com/michyprima/Maelle/commit/67ac705)).
 - **A read with a 1-byte address and 1 data byte can only be EEPROM 0.5 KB.** The Simpsons Game starts that way, then writes
   with command 0x02, which otherwise looks like 64 KB EEPROM ([`e784480`](https://github.com/michyprima/Maelle/commit/e784480)).
 - **Some cards keep their save on the ROM chip (NAND)**, like WarioWare: D.I.Y. and Jam with the Band. Jam with the Band
@@ -148,6 +194,18 @@ From GBATEK, melonDS and DeSmuME where noted, with no game or real hardware chec
 - **The chip ID has to fit the ROM size.** NooDS answered `00001FC2` (32 MB) for every card. The DSi menu treats a card
   whose ID doesn't fit it as no card at all, so Pokémon Black (256 MB) and Black 2 (512 MB) didn't show. Bit 30 marks a DSi
   title ([`a4b47f3`](https://github.com/michyprima/Maelle/commit/a4b47f3)).
+
+## Lid and sleep mode
+
+From GBATEK and melonDS where noted, checked on a Wii U with New Super Mario Bros.
+([`98c3f63`](https://github.com/michyprima/Maelle/commit/98c3f63)):
+
+- **`EXTKEYIN` bit 7 is set while the lid is closed,** and opening it sends the ARM7 interrupt 22 (GBATEK).
+- **Sleep mode (`HALTCNT`) stops the whole system** until an enabled interrupt from the lid, the keys or the clock
+  (after melonDS).
+- **Games clear the lid's interrupt right before sleeping,** up to 100 frames after the lid closes (Dementium II about
+  100, Portrait of Ruin about 65). If the lid opens again before that, nothing is left to wake them. Maelle wakes the
+  ARM7 if only the lid or the card could and the lid is already open. What a real DS does there is **Unverified**.
 
 ## RTC
 
@@ -167,3 +225,8 @@ From GBATEK, melonDS and DeSmuME where noted, with no game or real hardware chec
 - **A test ROM that sets the sound registers itself may be silent on hardware.** Without libnds's sound driver, nothing
   turns the speaker amplifier on beyond its starting state. Maelle doesn't emulate SPI device 0 (power management), which
   reads 0 there.
+- **Games process captured sound just behind the capture.** Phantom Hourglass captures the mixer into two 1 KB buffers
+  that channels 1 and 3 play back into it. Volume 127 and full pan count as 128 (GBATEK), so the loop has
+  a gain of exactly 1. Its ARM9 scales each sample in place, 3 to 19 samples after the capture wrote it. An emulator that makes sound late
+  in batches overwrites some processed samples with raw ones, and the echo never dies away
+  ([`5f90345`](https://github.com/michyprima/Maelle/commit/5f90345)).

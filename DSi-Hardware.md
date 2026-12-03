@@ -103,7 +103,8 @@ From GBATEK, **Unverified** ([`a4b729d`](https://github.com/michyprima/Maelle/co
 - **The byte sent with the I2C stop isn't written.** DSi Sound sends the level again that way. Writing it lands in the
   backlight register.
 - **To reboot, the system writes 0x70 = 1, then 0x11 = 1.** System Settings and Flipnote Studio exit this way
-  ([`63af0a2`](https://github.com/michyprima/Maelle/commit/63af0a2)).
+  ([`63af0a2`](https://github.com/michyprima/Maelle/commit/63af0a2)). Register 0x70 has to keep its value through the
+  reset, since the boot code reads it. See [DSi system software](DSi-System-Software#going-back-to-the-dsi-menu).
 
 ## I2C bus
 

@@ -28,10 +28,21 @@ launch from the real DSi menu, and once with direct boot.
   50199 ([`bc53b3b`](https://github.com/michyprima/Maelle/commit/bc53b3b)). Maelle's values for boards 2 and 3 are
   **Unverified**: recalled from melonDS, with the CRC computed by GBATEK's rule. The tested DSi has board 1.
 - **The menu leaves no chip ID at 0x2FFF800.** Direct boot writes one anyway.
-- **The device list for DSiWare** is at the RAM address in the DSi header's word at 0x1D4. A launch of the DSi Browser gives the entries `nand`,
-  `nand2`, `shared1` and `photo`. Unlaunch's convention adds `sdmc`, `dataPub`/`dataPrv` pointing at `sdmc:/CODE.PUB`
-  and `sdmc:/CODE.PRV`, and the app's own path `sdmc:/CODE.APP` at +0x3C0. DSiWare finds its own file and saves through
-  this list ([`69213fe`](https://github.com/michyprima/Maelle/commit/69213fe)).
+- **The device list for DSiWare** is at the RAM address in the DSi header's word at 0x1D4. A launch of the DSi Browser
+  gives the entries `nand`, `nand2`, `shared1` and `photo`. Maelle adds `sdmc`, `dataPub` and `dataPrv`, which point
+  into the title's data folder on the NAND, and the app's own path at +0x3C0. DSiWare finds its own file and saves
+  through this list ([`69213fe`](https://github.com/michyprima/Maelle/commit/69213fe),
+  [`8d7c4d6`](https://github.com/michyprima/Maelle/commit/8d7c4d6)). Unlaunch's convention, which Maelle used first,
+  points these at `sdmc:/CODE.APP`, `CODE.PUB` and `CODE.PRV` instead.
+- **`banner.sav` is only found when the boot indicator at 0x2FFFC40 is 3** (a NAND title). The SDK opens it as
+  `nand:/<banner>`, and its ARM7 code turns that into the title's data folder on the NAND, whatever device the app's
+  path is on. Without it, Brain Age Express: Sudoku stops with "Download failed"
+  ([`8d7c4d6`](https://github.com/michyprima/Maelle/commit/8d7c4d6)).
+- **The console's region at 0x2FFFD70 and its language mask at 0x2FFFD68** come from the NAND's hardware info (GBATEK: 0
+  is Japan, 1 USA, 2 Europe, 3 Australia, 4 China, 5 Korea). Some titles pick their language by the region. X-Scape
+  (USA) is in Japanese with it at Japan or Europe. Maelle sets both from the title's game code. The mask for Europe,
+  0x3E, matches a dump from the DSi menu, and the other regions' are nds-bootstrap's, **Unverified**
+  ([`873946b`](https://github.com/michyprima/Maelle/commit/873946b)).
 - **DSiWare is marked by bit 2 at header offset 0x234,** in the title ID. **Unit code 3 is DSi-only**
   ([`a3574c5`](https://github.com/michyprima/Maelle/commit/a3574c5)).
 - **New DSiWare saves are FAT12 volumes,** as the DSi formats them.
@@ -86,6 +97,19 @@ at 0x023FEE00 while the ARM9 is still running it.
   of what it runs.
 - **The fatal error names** are a table in the menu's RAM at 0x027299CC. Bit N of the error code is entry N.
 
+## Going back to the DSi menu
+
+DSi Sound's way back to the menu, traced in Maelle ([`40acd13`](https://github.com/michyprima/Maelle/commit/40acd13)):
+
+- **The app leaves launcher parameters at 0x2000300:** `TLNC`, a length, a CRC16, the caller's and target's title IDs,
+  and flags (GBATEK). For the menu, the target is 0 and the flags are 0x13.
+- **Then it writes MCU register 0x70 = 1 and resets through 0x11.**
+- **The boot code's ARM7 reads register 0x70 first.** At 0 it wipes main RAM without looking at the parameters. At 1 it
+  checks and copies them, then wipes. So both main RAM and the register have to survive the reset, or Health and Safety
+  shows again.
+- **A restart of the same title can do neither.** Brain Age Express: Sudoku resets after its language choice without
+  parameters or 0x70.
+
 ## System apps
 
 ### DSi Sound
@@ -121,8 +145,7 @@ at 0x023FEE00 while the ARM9 is still running it.
 
 ### System Settings
 
-- Leaving it reboots through MCU 0x70 = 1, then 0x11 = 1. After a cold start, Health and Safety shows again, since 0x70
-  isn't kept.
+- Leaving it reboots through MCU 0x70 = 1, then 0x11 = 1. See [Going back to the DSi menu](#going-back-to-the-dsi-menu).
 - The connection test for connections 1-3 uses both Wi-Fi chips in turn. See [DSi hardware](DSi-Hardware#sdio-and-the-atheros-wi-fi-chip).
 
 ## Retail DSi titles

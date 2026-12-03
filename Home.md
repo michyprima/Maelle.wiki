@@ -52,6 +52,12 @@ These are the places where a common source, or NooDS before this fork, did somet
 | ARM9 code fetches | NooDS: free | Line fills cost about 22 ticks of 33 MHz on a miss | Measured on a DSi |
 | `CLEAR_DEPTH` at reset | NooDS: 0 | Games that never write it need the farthest depth (0x7FFF), as melonDS uses | Software (Plants vs. Zombies) |
 | BG2/BG3 affine parameters at reset | NooDS: all 0 | Identity matrix (PA = PD = 0x100) | Software (bitmap-mode homebrew) |
+| ARM7 speed in WRAM, in DS mode | NooDS: half speed | Full speed outside main RAM | Measured on a DSi; Software (Fossil Fighters Champions) |
+| Translucent polygon order | NooDS: the order games sent them | Sorted by Y, unless `SWAP_BUFFERS` bit 0 asks for manual order | GBATEK; Software (Pokémon Black 2) |
+| BG0HOFS with 3D on BG0 | NooDS: ignored | Scrolls the 3D layer too | GBATEK; Software (Mario Kart DS) |
+| POWCNT1 display swap | NooDS: one value for the whole frame | Applies to each line | Software (Phantom Hourglass) |
+| Running timer's counter | NooDS: read 0000 for up to a tick before the overflow | Reads FFFF until the overflow | Software (Phantom Hourglass) |
+| Save chip status and write enable | NooDS: status always 0, write enable ignored | Writes need command 06 first, and 05 reads the latch and protection bits | GBATEK and ST's M95040 datasheet |
 | `DIVCNT` division-by-zero bit | Maelle (briefly): computed only when the result was read | Must be correct when `DIVCNT` is read too | Software |
 | DSP nearest-neighbour scaler | melonDS: steps down by the rectangle's width | The picture's width (only matters for rectangles narrower than the picture) | Unverified: from reading the code |
 | DSP bilinear scaler | melonDS: loads the same line twice | Blends with the line below | Unverified: from reading the code |

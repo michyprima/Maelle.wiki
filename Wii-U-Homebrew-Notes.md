@@ -34,6 +34,10 @@ Tested with a small test app before any JIT work:
 - **GCC doesn't merge byte loads into one big-endian load** the way it does on little-endian hosts. Emulators reading
   little-endian guest memory should use `lwbrx`/`lhbrx`/`stwbrx`/`sthbrx` explicitly
   ([`8f32105`](https://github.com/michyprima/Maelle/commit/8f32105)).
+- **`size_t` is 32 bits, so offset checks can wrap.** `offset + sizeof(T) <= count` passes when a 32-bit offset has
+  wrapped to 0xFFFFFFFF. A 64-bit host promotes it and hides the bug. Write
+  `offset < count && count - offset >= sizeof(T)`. This broke looping sounds in Mario Kart DS on the Wii U only
+  ([`967004f`](https://github.com/michyprima/Maelle/commit/967004f)).
 - **`long` is 32 bits.** Files past 2 GB need `fseeko`/`ftello` with 64-bit offsets
   ([`9b6c90a`](https://github.com/michyprima/Maelle/commit/9b6c90a)).
 - **Memory latency dominates.** Copying a 1 KB line took about 7 µs from write-allocate misses, and copying a 786 KB frame
@@ -49,6 +53,19 @@ Tested with a small test app before any JIT work:
   misses. Reading a 512x384 frame back took about 8 ms ([`0a4dbc9`](https://github.com/michyprima/Maelle/commit/0a4dbc9)).
 - **Work on one core can slow the others** through shared memory traffic. Moving a frame conversion off core 2 made the 2D
   threads on cores 0 and 2 finish sooner.
+
+## Memory
+
+- **wut gives all of MEM2 to newlib's `malloc` at startup** (about 911 MB here), and the MEM2 heap then reports nothing
+  free. `malloc` grows up from the bottom, so one huge block freed in the middle can leave no room for another
+  ([`9f82c31`](https://github.com/michyprima/Maelle/commit/9f82c31)).
+- **You can replace wut's heap** by defining `__init_wut_sbrk_heap`, `__fini_wut_sbrk_heap` and `__wut_sbrk_r`. Maelle
+  keeps ROMs at the top of the same memory, so a 512 MB one still fits after a 256 MB one was freed.
+- **`MEMAllocFromDefaultHeapEx` returns null for negative alignments,** so it can't allocate from the top down (tested
+  under Aroma).
+- **Reading past a block at the very top of memory crashes** with a DSI exception, where elsewhere it just reads
+  whatever comes next. If you map guest memory in pages, allocate whole pages
+  ([`7bf44da`](https://github.com/michyprima/Maelle/commit/7bf44da)).
 
 ## Cafe OS threads
 
@@ -127,6 +144,10 @@ Tested with a small test app before any JIT work:
   and mark on depth fail by mistake.
 - **Locking and unlocking a GX2R buffer invalidates the whole buffer.** With three vertex buffers, each textured quad
   flushed about 160 KB. Flush only the range you wrote ([`568cdcf`](https://github.com/michyprima/Maelle/commit/568cdcf)).
+- **Creating textures is slow: 0.14-0.36 ms each** in Metal Slug 7, up to 160 ms in one 3D frame. In a later run,
+  allocating the memory took about 131 µs of it and GX2's setup 7 µs. Keep unused textures in a pool by size
+  ([`254390d`](https://github.com/michyprima/Maelle/commit/254390d)). `mallinfo` walks the free blocks, so don't call it
+  every frame to size the pool.
 - **Flushing many vertices costs time on the CPU.** About 800 KB a frame was most of the cost of sending draws.
 - **Tiled render targets draw faster than linear ones,** about 0.9 ms a frame in a heavy scene. Keep linear only what the
   CPU reads ([`922c4a8`](https://github.com/michyprima/Maelle/commit/922c4a8)).
@@ -166,6 +187,9 @@ Tested with a small test app before any JIT work:
 - **With the TV set to 4:3 at 480i/480p, `WHBGfxInit` gives the TV a 640x480 buffer.** A layout worked out for 854x480 is
   squeezed to three quarters of its width ([`11a16d5`](https://github.com/michyprima/Maelle/commit/11a16d5)).
 - **A connected GamePad costs about 0.2-0.35 ms of CPU a frame** for the system's streaming, in any screen arrangement.
+- **The system font is there for your own text.** `OSGetSharedData(OS_SHAREDDATATYPE_FONT_STANDARD, 0, &data, &size)`
+  gives a TrueType font that stb_truetype can draw from
+  ([`1d231d8`](https://github.com/michyprima/Maelle/commit/1d231d8)).
 
 ## Audio
 
@@ -197,6 +221,13 @@ desktop:
 - **Pro and Classic Controllers come through KPAD,** with Pro Controller support enabled
   ([`531cd62`](https://github.com/michyprima/Maelle/commit/531cd62)).
 - **`VPADInit` is deprecated and does nothing** on current firmware ([`2d38b57`](https://github.com/michyprima/Maelle/commit/2d38b57)).
+- **`OSEnableHomeButtonMenu(FALSE)` lets an app use the HOME button itself.** Turn the system's menu back on only once
+  the button is released, or the same press opens both
+  ([`98c3f63`](https://github.com/michyprima/Maelle/commit/98c3f63)).
+- **Read the controllers just before emulating a frame,** not after drawing one. In Pokémon Black 2 that cut the time
+  from a press to the frame's display from 75.7 to 66.7 ms on average, and the read costs about 0.02 ms
+  ([`6f4b56d`](https://github.com/michyprima/Maelle/commit/6f4b56d)). When you read faster than the GamePad sends,
+  `VPADRead` reports `VPAD_READ_NO_SAMPLES`. Keep the last state then.
 - **The GamePad camera** opens with `CAMInit` at 15 fps and gives NV12 frames ([`9746603`](https://github.com/michyprima/Maelle/commit/9746603)).
 - **Headphones in the GamePad's jack** show in `VPADStatus.usingHeadphones` ([`a4b729d`](https://github.com/michyprima/Maelle/commit/a4b729d)).
 - **The GamePad's IR port only speaks IrDA with its own framing** (0xA5 header, session ID, CRC8, handshake; see wut's

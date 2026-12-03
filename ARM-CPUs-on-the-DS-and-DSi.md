@@ -105,6 +105,12 @@ Ticks are timer ticks at 33.513982 MHz. Results are in `tests/hardware/speed-rea
   setup.)
 - **The ARM7 runs at full speed outside main RAM,** including its BIOS. Emulators that count every ARM7 cycle as two,
   to stand in for wait states, make BIOS delay loops and WRAM code twice as slow as on hardware.
+- **This is true in DS mode too.** Maelle first ran the ARM7 at full speed in WRAM only for DSi software, and Fossil
+  Fighters Champions froze in DS mode. See [Games that depend on hardware details](Games-and-Hardware-Details)
+  ([`88ae7d5`](https://github.com/michyprima/Maelle/commit/88ae7d5)).
+- **The ARM9 runs a cached `subs`/`bne` loop in 1 tick a turn at 134 MHz.** That makes 2 at the DS's 67 MHz (worked out,
+  not measured on a DS). NooDS counts 4, which stands in for the waits it doesn't charge loads and stores, so code with
+  few of those runs slower than on hardware ([`d094c6b`](https://github.com/michyprima/Maelle/commit/d094c6b)).
 - **ITCM code never waits.** The ARM9's instruction TCM is outside the caches and has no fetch cost.
 
 ### What these timings decide
@@ -123,6 +129,11 @@ hardware's speeds:
   ([`fa8b161`](https://github.com/michyprima/Maelle/commit/fa8b161)).
 - **KORG M01** loses sprites every other frame unless its ITCM code runs at full speed
   ([`9faa6d2`](https://github.com/michyprima/Maelle/commit/9faa6d2)).
+- **Fossil Fighters Champions** freezes on its microphone screens when the ARM7's WRAM code runs at half speed
+  ([`88ae7d5`](https://github.com/michyprima/Maelle/commit/88ae7d5)).
+- **Phantom Hourglass** reads the SDK's V-blank count about 850 cycles after V-blank, and the ARM7 adds to it about 500
+  cycles after. An emulator that lets the ARM9 run 1,024 cycles ahead of the ARM7 makes it skip updates
+  ([`5cb5182`](https://github.com/michyprima/Maelle/commit/5cb5182)).
 
 Making only one CPU's timing more accurate can break things. A cache cost for the ARM9 with the ARM7 still at half speed
 broke the DSi menu's boot ("An error has occurred"). The two changes have to go together.
