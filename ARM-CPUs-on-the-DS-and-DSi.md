@@ -1,7 +1,7 @@
 # ARM CPUs on the DS and DSi
 
 How the ARM946E-S (ARM9) and ARM7TDMI (ARM7) in a DS and DSi behave in cases the ARM manuals leave as
-"unpredictable", and how fast they really run. See [Hardware notes](Home) for what **Measured**,
+"unpredictable", and how fast they really run. See [Hardware notes](Hardware-Notes) for what **Measured**,
 **Software** and **Unverified** mean.
 
 ## Instruction edge cases

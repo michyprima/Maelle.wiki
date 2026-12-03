@@ -1,7 +1,7 @@
 # DSi hardware
 
 The DSi's extra hardware, as found by running the DSi menu, system apps and DSi titles, and by test ROMs on a real DSi.
-See [Hardware notes](Home) for what **Measured**, **Software** and **Unverified** mean.
+See [Hardware notes](Hardware-Notes) for what **Measured**, **Software** and **Unverified** mean.
 
 ## NDMA
 

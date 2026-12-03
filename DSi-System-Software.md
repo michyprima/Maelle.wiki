@@ -2,7 +2,7 @@
 
 What the DSi menu, its launcher and the system apps do and expect, found by tracing them in Maelle. This matters for
 emulators and loaders that boot titles directly instead of through the menu. Unless marked otherwise, everything here
-is **Software**: it's what the real system software needs, checked on a Wii U. See [Hardware notes](Home).
+is **Software**: it's what the real system software needs, checked on a Wii U. See [Hardware notes](Hardware-Notes).
 
 ## What the launcher leaves for a title
 

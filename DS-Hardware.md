@@ -1,7 +1,7 @@
 # DS hardware
 
 Things about the DS's video, 3D, memory and slot hardware found while making games run in Maelle. Everything here is
-also true of a DSi running DS software, unless noted. See [Hardware notes](Home) for what **Measured**,
+also true of a DSi running DS software, unless noted. See [Hardware notes](Hardware-Notes) for what **Measured**,
 **Software** and **Unverified** mean.
 
 ## 3D engine
