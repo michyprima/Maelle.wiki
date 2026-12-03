@@ -14,6 +14,11 @@ unless a game gains something from it. Games that only run on a DSi start in DSi
 
 The DSi menu and other DSi software save to `nand.bin`, so keep a copy of it.
 
+The DS menu starts the same way with DSi Mode off. Changing its settings works until the system turns off: when you quit
+Settings after a change, the DS shuts down, and Maelle goes back to the file browser. The changes aren't written to
+`firmware.bin`, so they're gone the next time. Games get their language and nickname from Maelle's
+[Game Language and Nickname settings](Settings) anyway.
+
 The DSi menu starts from the file browser: with DSi Mode on, press − and choose Boot System Firmware.
 
 DSi Sound plays and records, AAC files included. DSi Camera takes and saves photos with the GamePad's camera.

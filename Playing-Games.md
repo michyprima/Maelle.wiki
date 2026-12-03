@@ -8,8 +8,11 @@ Games are listed by their titles, with tags for things like publisher, region an
 | B | Go to the folder above |
 | X | [Settings](Settings) |
 | Y | Start in this folder from now on |
-| − | Launch options |
+| − | [Launch options](#launch-options) |
 | + | Exit Maelle |
+
+The folder you're in shows at the top right. It's blue when it's the folder the browser starts in, and otherwise
+shows Y Set Default next to it.
 
 Menus also work by touch. Left and right move a page at a time, and lists wrap around from either end.
 
@@ -38,6 +41,8 @@ Press HOME in a game to open it. B goes back to the game, X opens the settings a
 | Quick Save, Quick Load | Saves or loads the game's quick state |
 | Save States | Lists the game's other [save states](Saves-and-Save-States#save-states) |
 | Cheats | Turns [cheats](Cheats) on and off, for DS games |
+
+With the system firmware running and no game, Quick Save, Quick Load, Save States and Cheats aren't there.
 
 In games, HOME belongs to Maelle. To reach the Wii U's HOME Menu, open the pause menu and press HOME again.
 

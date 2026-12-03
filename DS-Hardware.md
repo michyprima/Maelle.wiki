@@ -207,6 +207,17 @@ From GBATEK and melonDS where noted, checked on a Wii U with New Super Mario Bro
   100, Portrait of Ruin about 65). If the lid opens again before that, nothing is left to wake them. Maelle wakes the
   ARM7 if only the lid or the card could and the lid is already open. What a real DS does there is **Unverified**.
 
+## Power management
+
+The registers follow GBATEK, with its mirrors: 0-3 on a DS, 0-4 on a DS Lite (5-7 mirror 4, the rest mirror 0-7), and
+0-4 on a DSi, which reads 0 elsewhere ([`b2806b8`](https://github.com/michyprima/Maelle/commit/b2806b8)).
+
+- **Bit 6 of register 0 turns the system off.** **Software**: the DS menu sets it after "The system will now shut down."
+  when Settings is quit after a change. Without it, the screens stay black. Maelle closes the game and goes back to the
+  file browser.
+- Not emulated: the DSi's register 10h (its reset bit, which DS Download Play uses to go back to the DSi menu), and
+  registers 2-3 reading FFh and register 0 bit 0 reading 1 in DSi mode (GBATEK).
+
 ## RTC
 
 - **Games read the day of the week.** Mario Kart DS, Spirit Tracks and Resident Evil run differently once the RTC
@@ -223,8 +234,8 @@ From GBATEK and melonDS where noted, checked on a Wii U with New Super Mario Bro
 ## Sound
 
 - **A test ROM that sets the sound registers itself may be silent on hardware.** Without libnds's sound driver, nothing
-  turns the speaker amplifier on beyond its starting state. Maelle doesn't emulate SPI device 0 (power management), which
-  reads 0 there.
+  turns the speaker amplifier on beyond its starting state. Maelle keeps the power management chip's registers
+  (SPI device 0) but doesn't use the amplifier bits for sound.
 - **Games process captured sound just behind the capture.** Phantom Hourglass captures the mixer into two 1 KB buffers
   that channels 1 and 3 play back into it. Volume 127 and full pan count as 128 (GBATEK), so the loop has
   a gain of exactly 1. Its ARM9 scales each sample in place, 3 to 19 samples after the capture wrote it. An emulator that makes sound late

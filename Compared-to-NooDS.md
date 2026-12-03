@@ -49,6 +49,8 @@ Everything Maelle adds to or changes in [NooDS](https://github.com/Hydr8gon/NooD
 - The display swap applies to each line (Phantom Hourglass's map)
 - Running timers read like the hardware's (Phantom Hourglass's dungeon echo)
 - DLDI patched only in homebrew, as melonDS does (Final Fantasy Crystal Chronicles: Ring of Fates' main menu)
+- The power management chip, so the DS menu can turn the system off after its settings change, going back to the file
+  browser
 
 ## Game Boy and GBA
 - Game Boy and Game Boy Color games run in GBA mode through MiGoomba, built into the app, with battery saves
@@ -95,7 +97,8 @@ Everything Maelle adds to or changes in [NooDS](https://github.com/Hydr8gon/NooD
 - L and R are the DS's L and R, and ZL and ZR are free for hotkeys; a hotkey can also take a combo of two buttons, set by
   pressing both together when remapping it
 - File browser: games shown by their titles and icons, with tags for publisher, region, DSi, revision, game code and
-  size; Y sets a default folder, and the last ROM played is already selected (can be turned off)
+  size; the current folder shows at the top, where Y makes it the default, and the last ROM played is already selected
+  (can be turned off)
 - Launch options (−) in the file browser: run a ROM with a chosen save type, boot the DS or DSi menu without a
   cartridge, or create a forwarder, which starts the game from the Wii U menu with its own icon (see [Forwarders](Forwarders))
 - Menus page with left and right, and wrap around from either end
