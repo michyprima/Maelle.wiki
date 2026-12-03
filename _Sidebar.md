@@ -15,6 +15,7 @@
 - [Syncing saves with a DSi](Syncing-Saves-with-a-DSi)
 - [Forwarders](Forwarders)
 - [Troubleshooting](Troubleshooting)
+- [Compared to NooDS](Compared-to-NooDS)
 
 **[Hardware notes](Hardware-Notes)**
 - [ARM CPUs](ARM-CPUs-on-the-DS-and-DSi)

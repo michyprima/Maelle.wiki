@@ -27,6 +27,7 @@ Maelle is a DS, DSi and GBA emulator for the Wii U, which also runs Game Boy and
 | [Syncing saves with a DSi](Syncing-Saves-with-a-DSi) | The Maelle Sync app |
 | [Forwarders](Forwarders) | Starting a game from the Wii U menu |
 | [Troubleshooting](Troubleshooting) | What to try when a game misbehaves, error messages, reporting a bug |
+| [Compared to NooDS](Compared-to-NooDS) | Everything Maelle adds to or changes in NooDS |
 
 ## Hardware notes
 
