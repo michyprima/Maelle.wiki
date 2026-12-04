@@ -65,6 +65,7 @@ it was a wait that ended too early.
 | Spirit Tracks, first tunnel | Line along the ground | Real, but dim: the T-junction slit with anti-aliasing ([`7fbda5b`](https://github.com/michyprima/Maelle/commit/7fbda5b)) |
 | Pokémon Pearl | Dotted stripes on the ground | Edge pixels drawn fully with AA or edge marking on ([`cba0f94`](https://github.com/michyprima/Maelle/commit/cba0f94)) |
 | Pokémon Black 2, intro | Black slits in Professor Juniper's coat | Whole-pixel span ends ([`eeb7a93`](https://github.com/michyprima/Maelle/commit/eeb7a93)) |
+| Bowser's Inside Story, before a Giant Battle | Grey sky, grey ring around the lens flare | Translucent pixels over clear pixels with alpha 0 not blended ([`932c7a7`](https://github.com/michyprima/Maelle/commit/932c7a7)) |
 | Ultimate Mortal Kombat, at high res | Lines in fight backgrounds | Native pixel-corner sampling against texture atlases ([`a480645`](https://github.com/michyprima/Maelle/commit/a480645)) |
 
 Some games also have patterns that are hard on an emulator's texture cache:
@@ -86,6 +87,7 @@ Some games also have patterns that are hard on an emulator's texture cache:
 | Daigassou! Band-Brothers DX | Save error | FLASH erase and page program ([`a18fcd7`](https://github.com/michyprima/Maelle/commit/a18fcd7)) |
 | X-Scape (USA, DSiWare) | Starts in Japanese | Console region at 0x2FFFD70 ([`873946b`](https://github.com/michyprima/Maelle/commit/873946b)) |
 | Brain Age Express: Sudoku (DSiWare) | "Download failed" | Boot indicator 3 and `banner.sav` on the NAND ([`8d7c4d6`](https://github.com/michyprima/Maelle/commit/8d7c4d6)) |
+| Dementium II | "The save data could not be accessed" on the second boot | Leaving SPI mode in AUXSPICNT ends a command, and unknown EEPROM commands read 0xFF ([`b7ff43d`](https://github.com/michyprima/Maelle/commit/b7ff43d)) |
 | Pokémon Black, Black 2 | Not shown in the DSi menu | Chip ID matching the ROM size ([`a4b47f3`](https://github.com/michyprima/Maelle/commit/a4b47f3)) |
 | Mario Kart DS, Phantom Hourglass, Chinatown Wars | Blank screens in DSi mode | 4 MB main RAM for DS titles ([`e16659e`](https://github.com/michyprima/Maelle/commit/e16659e)) |
 
@@ -105,6 +107,18 @@ Some games also have patterns that are hard on an emulator's texture cache:
   busy scenes fall to 12-18 updates a second while the frame rate stays at 60. Counted as for DSi software, they hold
   26-30 ([`d094c6b`](https://github.com/michyprima/Maelle/commit/d094c6b)). We first thought a DS slows down like that
   too. How a DS really does in those scenes hasn't been measured.
+- **Bowser's Inside Story's Giant Battles** fell to 30 updates a second while Bowser breathes fire, with the ARM9
+  counted as NooDS does. Counted at full speed, the ARM9 still has over 40% to spare there ([`bfdf4c2`](https://github.com/michyprima/Maelle/commit/bfdf4c2)). At that
+  speed the battle intro hung until the card's command and gap clocks were counted ([`feaed39`](https://github.com/michyprima/Maelle/commit/feaed39)).
+- **Bowser's Inside Story's fire breath** listens for blowing: it filters out higher pitches and then checks the
+  level, so white noise does nothing. A sine below 1 kHz at half the full range or more, held for about 2 seconds,
+  charges it ([`612ebbf`](https://github.com/michyprima/Maelle/commit/612ebbf)).
+- **Bowser's Inside Story's Giant Battles** show 3D on both screens by drawing it on one each frame and capturing it
+  for the other. An emulator that skips drawing frames still has to draw the ones a capture reads
+  ([`4905dfd`](https://github.com/michyprima/Maelle/commit/4905dfd)).
+- **Touch calibration comes with a save state.** Games convert touches with the calibration copied to RAM at boot, so
+  a state made with other firmware brings its own. Converting with this firmware's put Bowser's Inside Story's touches
+  25-30 pixels low ([`8568c3e`](https://github.com/michyprima/Maelle/commit/8568c3e)).
 - **Pokémon Black 2 in DSi mode** spends a large share of its Press Start screen in BIOS HMAC-SHA1. Its town flyby
   wakes the idle thread about 3 times as often at 133 MHz as at 67 MHz.
 - **New Super Mario Bros.' intro** draws BG2 and BG3 as extended affine backgrounds with the identity matrix on engine A

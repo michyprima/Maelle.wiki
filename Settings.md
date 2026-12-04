@@ -42,6 +42,8 @@ Save Location.
 |---|---|
 | Screen Position | Center |
 | Screen Rotation | None |
+| Rotate On | Both |
+| Rotate Camera | Off |
 | Screen Arrangement | TV + GamePad (Horizontal) |
 | Screen Sizing | Even |
 | Screen Gap | None |

@@ -106,6 +106,10 @@ Everything Maelle adds to or changes in [NooDS](https://github.com/Hydr8gon/NooD
 - Pause menu rearranged, and Restart asks for confirmation
 - Sharp screen filter, the new default, and an LCD Grid filter
 - Lean Top and Lean Bottom screen sizing, with the smaller screen 3/4 the size of the larger one
+- Rotate Clockwise and Rotate Counter-Clockwise hotkeys, to turn the screens while playing
+- Rotate On setting, to turn the screens on both displays, only the TV or only the GamePad
+- Rotate Camera setting, which turns DSi camera pictures with the screens
+- Splash screen on the TV and GamePad while Maelle loads
 - Optional Screen Frame setting: the space around the screens looks like a DSi, in any of its eight colours, with
   working lights: wireless for Wi-Fi, and charge and power for the GamePad's battery
 - Version shown in the menus, and an About screen with the build date
@@ -122,7 +126,9 @@ Everything Maelle adds to or changes in [NooDS](https://github.com/Hydr8gon/NooD
 - Mario Kart DS: kart shadows, name tags over the sky, Rainbow Road, Waluigi Pinball tunnel sounds
 - Phantom Hourglass: streamed music clicks
 - Phantom Hourglass and Spirit Tracks: invisible Force Gems with the GPU renderer
-- Bowser's Inside Story: black lines and top screen glitches
+- Bowser's Inside Story: black lines, top screen glitches, and in Giant Battles the grey sky, slow motion, the fire
+  breath not charging from the blow hotkey, black screens with Skip Frames, and touches in states from other systems
+- Dementium II: save that couldn't be accessed on the next boot
 - Plants vs. Zombies: missing 3D menu text
 - Metal Slug 7: slow motion and 1-2 fps stutters
 - Hero of Sparta: slow motion in the minotaur fight

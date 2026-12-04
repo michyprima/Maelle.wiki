@@ -82,6 +82,9 @@ also true of a DSi running DS software, unless noted. See [Hardware notes](Hardw
 - **Shadow polygons draw once per pixel and ID.** The marks shadow masks leave stay until the next group of masks. A
   shadow removes them as it draws, so overlapping faces of one shadow volume (Mario Kart DS's karts, several ID 3 faces in
   one model) don't darken twice ([`d60e811`](https://github.com/michyprima/Maelle/commit/d60e811)).
+- **A translucent pixel over a clear pixel with alpha 0 isn't blended.** Its color is written as it is. Bowser's
+  Inside Story's sky before a Giant Battle turns grey if it's blended with the clear color (**Software**,
+  [`932c7a7`](https://github.com/michyprima/Maelle/commit/932c7a7)).
 - **Display capture keeps 5 bits per channel.** The 3D engine outputs 6-bit colours. A game that alternates showing live
   3D with a capture of it shows the captured frames exactly one 6-bit step darker on every channel. Phantom
   Hourglass's boat intro does this at 30 Hz on each screen, and on a TV over smooth water it reads as a blink. The real
@@ -188,6 +191,14 @@ From GBATEK, melonDS and DeSmuME where noted, with no game or real hardware chec
   ([`67ac705`](https://github.com/michyprima/Maelle/commit/67ac705)).
 - **A read with a 1-byte address and 1 data byte can only be EEPROM 0.5 KB.** The Simpsons Game starts that way, then writes
   with command 0x02, which otherwise looks like 64 KB EEPROM ([`e784480`](https://github.com/michyprima/Maelle/commit/e784480)).
+- **Leaving SPI mode ends a save chip command.** Dementium II ends each command of its save type probe by setting
+  AUXSPICNT back to ROM mode, not by sending a last byte without hold, as melonDS handles. Commands an EEPROM doesn't
+  have, like the 9F chip ID, read 0xFF. Without both, the game says its save can't be accessed (**Software**,
+  [`b7ff43d`](https://github.com/michyprima/Maelle/commit/b7ff43d)).
+- **A card transfer's first word waits for the command and gaps.** The 8 command bytes and the leading gaps set in
+  ROMCTRL come before the first word, unless ROMCTRL bit 30 skips them (GBATEK; melonDS counts them the same way).
+  Bowser's Inside Story reads 0x200 bytes after a 1,623-clock gap, and with its ARM9 at full speed it hung when the
+  data came a quarter of the real time early (**Software**, [`feaed39`](https://github.com/michyprima/Maelle/commit/feaed39)).
 - **Some cards keep their save on the ROM chip (NAND)**, like WarioWare: D.I.Y. and Jam with the Band. Jam with the Band
   only finishes a profile after the whole first song, so a name prompt after an earlier reboot is normal
   ([`73ce9c1`](https://github.com/michyprima/Maelle/commit/73ce9c1)).

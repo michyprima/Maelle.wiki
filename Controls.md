@@ -32,6 +32,7 @@ These hotkeys are available besides the ones above. None of them has a button at
 | Fast Forward Hold | Runs the game without a speed limit while held |
 | Fast Forward Toggle | Turns the speed limit off and on |
 | Screen Swap Toggle | Swaps which screen is larger, or which is on the TV |
+| Rotate Clockwise, Rotate Counter-Clockwise | Turns the screens that way, or back when they already are, for games held like a book only some of the time |
 | Quick Save, Quick Load | Saves or loads the quick state, without asking |
 | New Save State | Saves a new state in the list |
 | Save States | Opens the list of states |
@@ -50,8 +51,9 @@ here too, and some puzzles need it. The screens are black while it's closed. GBA
 ## Microphone, camera and headphones
 
 - **Microphone:** games hear the GamePad's. Settings > Console > Microphone turns it off. The Blow into Mic hotkey works
-  either way.
-- **Camera:** the GamePad's camera is used for both of the DSi's.
+  either way, and sounds like blowing, a loud low rumble.
+- **Camera:** the GamePad's camera is used for both of the DSi's. With the screens rotated, Settings > Screen > Rotate
+  Camera turns its pictures too.
 - **Headphones:** DSi titles can tell when headphones are plugged into the GamePad.
 
 ## GBA slot accessories

@@ -20,10 +20,15 @@ The GamePad can be turned on and off during a game.
 | Screen Sizing | Even gives both screens the same size. Enlarge makes one as large as it can. Lean makes the other 3/4 of its size. With one screen on each display, Enlarge Bottom or Lean Bottom puts the bottom one on the TV |
 | Screen Position | Where the screens go on the display |
 | Screen Rotation | Turns the screens, for games held like a book |
+| Rotate On | Which displays Screen Rotation turns: both, only the TV, or only the GamePad. Touches and the pointer follow the GamePad's screens |
+| Rotate Camera | Turns DSi camera pictures with the screens. A DSi held sideways turns its cameras too, so games like Brain Age Express turn the pictures back, while the GamePad's camera stays upright. Crop fills the picture, Black Bars shows all of it |
 | Screen Gap | Space between the screens, like the DS's hinge |
 | Aspect Ratio | Stretches the screens to a wider shape |
 | Integer Scale | Only whole-number sizes, so every pixel is the same size |
 | GBA Crop | Shows only the GBA's picture, as large as it fits. Off shows it inside a DS screen |
+
+For games that are held sideways only some of the time, the Rotate Clockwise and Rotate Counter-Clockwise hotkeys turn
+the screens while playing. See [Controls](Controls).
 
 If the Wii U is set to a 4:3 TV, Maelle uses a 640x480 layout.
 
