@@ -113,7 +113,7 @@ Everything Maelle adds to or changes in [NooDS](https://github.com/Hydr8gon/NooD
 - Optional Screen Frame setting: the space around the screens looks like a DSi, in any of its eight colours, with
   working lights: wireless for Wi-Fi, and charge and power for the GamePad's battery
 - Version shown in the menus, and an About screen with the build date
-- This manual built in: Settings > Maelle > Manual opens it in the Wii U's Internet Browser
+- This manual built in, under Settings > Maelle > Manual
 - A new icon
 
 ## Fixes

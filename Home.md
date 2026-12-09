@@ -1,5 +1,5 @@
 Maelle is a DS, DSi and GBA emulator for the Wii U, which also runs Game Boy and Game Boy Color games. This is its manual.
-The manual is also built into Maelle: Settings > Maelle > Manual opens it in the Wii U's Internet Browser.
+The manual is also built into Maelle: Settings > Maelle > Manual opens it.
 
 > [!NOTE]
 > This manual applies to the latest development version of Maelle. Some of what it describes may not be in the latest
