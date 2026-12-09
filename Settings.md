@@ -79,4 +79,5 @@ See [Controls](Controls#changing-buttons-and-hotkeys).
 | Select Last ROM | Only on First Start | When the file browser selects the last game played |
 | Save Location | Next to ROM | [Where saves are kept](Saves-and-Save-States#save-location) |
 | Sync Saves with DSi | | Opens the [sync screen](Syncing-Saves-with-a-DSi) |
-| About Maelle | | Version, build date and credits |
+| Manual | | Opens this manual in the Internet Browser; closing the browser returns to Maelle |
+| About Maelle | | Version, build date, the manual's wiki version and credits |
