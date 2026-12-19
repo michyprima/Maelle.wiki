@@ -21,6 +21,9 @@ Settings after a change, the DS shuts down, and Maelle goes back to the file bro
 
 The DSi menu starts from the file browser: with DSi Mode on, press − and choose Boot System Firmware.
 
+The DSi menu can't start GBA and Game Boy games. With DSi Mode on and Direct Boot off, they go through the DS menu instead,
+so they need the DS files in the first row of the table.
+
 DSi Sound plays and records, AAC files included. DSi Camera takes and saves photos with the GamePad's camera.
 
 ## DSiWare

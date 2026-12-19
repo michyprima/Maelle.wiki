@@ -17,6 +17,10 @@ cases for emulators. Details of each behavior are on the [DS](DS-Hardware), [DSi
 | Phantom Hourglass | Clicks in streamed music | The ARM9 refilling the stream in step with the ARM7's IPC FIFO interrupts ([`c92463a`](https://github.com/michyprima/Maelle/commit/c92463a)) |
 | Phantom Hourglass | Dungeon echo turns into a loud buzz | Timer counter just before an overflow ([`c99c9fc`](https://github.com/michyprima/Maelle/commit/c99c9fc)), and captured sound made on time ([`5f90345`](https://github.com/michyprima/Maelle/commit/5f90345)) |
 | Spirit Tracks | Title shows 40 frames late | Geometry commands starting as soon as they're complete ([`3700ca5`](https://github.com/michyprima/Maelle/commit/3700ca5)) |
+| The World Ends with You | Hangs in the movie after the first battle | [ARM9 at full speed](ARM-CPUs-on-the-DS-and-DSi#how-fast-the-cpus-run) ([`05471f9`](https://github.com/michyprima/Maelle/commit/05471f9)) |
+| Mario & Sonic at the Olympic Winter Games | Adventure Mode freezes entering the cannon to Icepeak | The same. Why wasn't looked into ([`ca9311b`](https://github.com/michyprima/Maelle/commit/ca9311b)) |
+| Lux-Pain | White screen at startup with a replacement ARM7 BIOS | The ARM9 answering an `IPCSYNC` write in time ([`f3cfcae`](https://github.com/michyprima/Maelle/commit/f3cfcae)) |
+| Mario & Luigi: Superstar Saga | Battles never start: the star doesn't grow | [GBA wait states](DS-Hardware#gba-mode) ([`aa214b6`](https://github.com/michyprima/Maelle/commit/aa214b6), [`14f194e`](https://github.com/michyprima/Maelle/commit/14f194e)) |
 
 **Tokyo Beat Down** draws each 30 fps 3D frame in two halves: the backdrop, then the rest with `SWAP_BUFFERS` (from
 0x02070A80). Code at 0x02036950 switches halves only when the SDK's V-blank count at 0x027FFC3C, modulo 12, has changed.
@@ -29,6 +33,13 @@ cycles and the race goes away. A real DSi showed no flashing.
 SDK's alarm handler takes about 4,200 cycles instead of 2,100, so the second alarm is already due when the first one's
 done. The SDK then sets Timer 1 to overflow every 64 cycles, while each nested interrupt takes about 218. The ARM7 never
 gets out of its interrupts, and the ARM9 waits forever for the sound thread.
+
+**Lux-Pain** starts with the SDK's handshake between the CPUs. The ARM7 writes 8 down to 0 to `IPCSYNC`, waits about 1,000
+cycles after each, and starts over if the ARM9 hasn't echoed the value. With Fast CPU Timing letting the ARM9 run up to 1,024 cycles ahead, the
+last echo came 2 cycles too late. The real BIOS's wait is 47 cycles longer, which was enough to hide it.
+
+**The World Ends with You** runs short of texture memory when its ARM9 is counted at half speed. A 64 KB texture doesn't fit,
+the game frees the missing block through a null pointer, and that writes 0 over its interrupt handler in ITCM.
 
 **KORG M01** hides all of OAM and then refills it every frame. Its synth thread runs from ITCM and preempts the refill.
 If ITCM code is counted at half speed, as the rest of the ARM9 is in an emulator that doesn't charge load waits, the
@@ -67,6 +78,12 @@ it was a wait that ended too early.
 | Pokémon Black 2, intro | Black slits in Professor Juniper's coat | Whole-pixel span ends ([`eeb7a93`](https://github.com/michyprima/Maelle/commit/eeb7a93)) |
 | Bowser's Inside Story, before a Giant Battle | Grey sky, grey ring around the lens flare | Translucent pixels over clear pixels with alpha 0 not blended ([`932c7a7`](https://github.com/michyprima/Maelle/commit/932c7a7)) |
 | Ultimate Mortal Kombat, at high res | Lines in fight backgrounds | Native pixel-corner sampling against texture atlases ([`a480645`](https://github.com/michyprima/Maelle/commit/a480645)) |
+| Mario Kart DS, Sky Garden | Stones on the floor wobble while driving | Polygons filled by rows, not as triangles ([`36ebefd`](https://github.com/michyprima/Maelle/commit/36ebefd)) |
+| Bowser's Inside Story, credits | Text scrolls in unevenly at the bottom | Rounding of clipped vertices ([`a085099`](https://github.com/michyprima/Maelle/commit/a085099)) |
+| Bowser's Inside Story, before special attack demos | Black blocks along the screen's edges | Depths below 0 on the near plane ([`cf39307`](https://github.com/michyprima/Maelle/commit/cf39307)) |
+| Solatorobo | Grey lines on clouds | Edge marking only on outlines ([`129c4ab`](https://github.com/michyprima/Maelle/commit/129c4ab)) |
+| WarioWare: Touched!, map | Can crash an emulator | Compressed texture blocks past the 6 palette slots ([`06e32ab`](https://github.com/michyprima/Maelle/commit/06e32ab)) |
+| Pokémon Black 2, Pokémon Center door | Door frame darkens on some frames | Real: the ground shadow's depth is almost the same, and a DSi draws the frame we replayed the same way ([`4ec4467`](https://github.com/michyprima/Maelle/commit/4ec4467)) |
 
 Some games also have patterns that are hard on an emulator's texture cache:
 
@@ -83,8 +100,9 @@ Some games also have patterns that are hard on an emulator's texture cache:
 |---|---|---|
 | Spirit Tracks | "Could not be written" error | 1 MB FLASH, marker at 0xF4E00 ([`93cf79a`](https://github.com/michyprima/Maelle/commit/93cf79a)) |
 | The Simpsons Game | Can't access its save | EEPROM 0.5 KB detected from a 1-byte-address read ([`e784480`](https://github.com/michyprima/Maelle/commit/e784480)) |
+| Bejeweled 3, Bejeweled Twist | Can't access their game data | The same read on a 64 KB EEPROM, settled by the first write's length ([`e4df72b`](https://github.com/michyprima/Maelle/commit/e4df72b)) |
 | WarioWare: D.I.Y., Jam with the Band | No saves | NAND saves on the ROM chip ([`73ce9c1`](https://github.com/michyprima/Maelle/commit/73ce9c1)) |
-| Daigassou! Band-Brothers DX | Save error | FLASH erase and page program ([`a18fcd7`](https://github.com/michyprima/Maelle/commit/a18fcd7)) |
+| Daigassou! Band-Brothers DX | Save error | FLASH erase and page program ([`a18fcd7`](https://github.com/michyprima/Maelle/commit/a18fcd7)), and the ID a new card's save chip comes with ([`023746f`](https://github.com/michyprima/Maelle/commit/023746f)) |
 | X-Scape (USA, DSiWare) | Starts in Japanese | Console region at 0x2FFFD70 ([`873946b`](https://github.com/michyprima/Maelle/commit/873946b)) |
 | Brain Age Express: Sudoku (DSiWare) | "Download failed" | Boot indicator 3 and `banner.sav` on the NAND ([`8d7c4d6`](https://github.com/michyprima/Maelle/commit/8d7c4d6)) |
 | Dementium II | "The save data could not be accessed" on the second boot | Leaving SPI mode in AUXSPICNT ends a command, and unknown EEPROM commands read 0xFF ([`b7ff43d`](https://github.com/michyprima/Maelle/commit/b7ff43d)) |
@@ -121,5 +139,11 @@ Some games also have patterns that are hard on an emulator's texture cache:
   25-30 pixels low ([`8568c3e`](https://github.com/michyprima/Maelle/commit/8568c3e)).
 - **Pokémon Black 2 in DSi mode** spends a large share of its Press Start screen in BIOS HMAC-SHA1. Its town flyby
   wakes the idle thread about 3 times as often at 133 MHz as at 67 MHz.
+- **Contra 4's Bonus Content** shows more sprites than OAM holds, by rewriting it five times a frame. Its text goes missing if
+  the sprites are drawn from a later OAM ([`7ca0315`](https://github.com/michyprima/Maelle/commit/7ca0315)).
+- **Golden Sun: Dark Dawn's title** refills one row of VRAM every line, and shows stripes if lines are drawn late
+  ([`4f1e9c5`](https://github.com/michyprima/Maelle/commit/4f1e9c5)). It also switches one instruction in ITCM between two values
+  about 86 times a frame, which is slow in a JIT that recompiles on every write
+  ([`f76c914`](https://github.com/michyprima/Maelle/commit/f76c914), [`560e413`](https://github.com/michyprima/Maelle/commit/560e413)).
 - **New Super Mario Bros.' intro** draws BG2 and BG3 as extended affine backgrounds with the identity matrix on engine A
   the whole time, and Mario, Peach and the rest as 3D models of mostly compressed textures, 700-1,900 polygons a frame.

@@ -10,7 +10,8 @@ also true of a DSi running DS software, unless noted. See [Hardware notes](Hardw
 
 - **The DS samples at pixel corners, not centers.** A renderer drawing with a GPU has to move vertices by just under
   half a pixel to pick the same pixels on edges. Moving them by exactly 1/64 of a pixel took in pixels outside long,
-  shallow edges. 1/256 is safe up to edges 256 pixels longer one way than the other
+  shallow edges. 1/256 is safe up to edges 256 pixels longer one way than the other. On edges at exactly 45 degrees, see
+  [the Wii U's vertex grid](Wii-U-Homebrew-Notes#formats-and-buffers)
   ([`872014f`](https://github.com/michyprima/Maelle/commit/872014f), [`8c773c7`](https://github.com/michyprima/Maelle/commit/8c773c7)).
 - **Texture coordinates are rounded down to a texel,** not to the nearest one. A GPU sampling with ordinary rounding
   picks the next texel near texel edges, which shows up as an extra row of outline above sprites
@@ -20,6 +21,33 @@ also true of a DSi running DS software, unless noted. See [Hardware notes](Hardw
   On flat, textured, rotated quads at about one texel per pixel, the GPU's edge pixels then read the next texel. Pokémon
   Black 2's intro showed black slits in Professor Juniper's coat
   ([`eeb7a93`](https://github.com/michyprima/Maelle/commit/eeb7a93)).
+- **A quad isn't two triangles.** The DS fills a polygon a row at a time between its left and right edges, whatever its
+  texture coordinates are. Mario Kart DS's Sky Garden floor has quads whose 4th corner is 23-46 texels from where the other
+  3 put it. Split in two triangles, they crease along the diagonal, and the stones wobble while driving. Maelle cuts such
+  polygons into bands at the rows of their vertices (**Software**, [`36ebefd`](https://github.com/michyprima/Maelle/commit/36ebefd)). Vertex colors
+  crease the same way: Phantom Hourglass's dungeon paths have quads with one dark corner
+  ([`7a88504`](https://github.com/michyprima/Maelle/commit/7a88504)).
+- **Clipped vertices are rounded to the nearest unit,** not cut off. Cutting off the fraction can leave a texture coordinate a unit short.
+  Text scrolling in at the screen's edge, as in Bowser's Inside Story's credits, then moves unevenly. **Measured** on a DSi
+  with `tests/hardware/cliprows9.c`: both texture sweeps match on all 257 steps
+  ([`a085099`](https://github.com/michyprima/Maelle/commit/a085099)).
+- **6-bit vertex colors are widened to 9 bits as 8c + 7** between vertices, with 0 staying 0, as melonDS does. A clipped
+  vertex's color is worked out at 5 bits, with red rounded differently from green and blue. **Measured** with the same ROM.
+  The clipped colors' rule is a fit to its results: 1,525 of 1,542 steps match, and we don't know why the hardware does it
+  ([`a085099`](https://github.com/michyprima/Maelle/commit/a085099)).
+- **Z is interpolated coarsely.** Across a row it steps from the nearer end in whole 0x200 steps of the difference. Along an
+  edge it goes by line, with a 22-bit reciprocal. The rules are melonDS's. In Pokémon Black 2 a ground shadow lies within
+  about 0x30 of a Pokémon Center's door frame, so this rounding decides which one shows. A replay of one frame on a real DSi
+  drew the shadow where these rules put it ([`4ec4467`](https://github.com/michyprima/Maelle/commit/4ec4467)).
+- **Vertices on the near plane can come out with a depth below 0.** Bowser's Inside Story has some at -512. Interpolated as
+  unsigned numbers they wrap to very far, which left black blocks in a transition. Maelle keeps depths within 0 to 0xFFFFFF,
+  as melonDS does. What a DS does is **unverified** ([`cf39307`](https://github.com/michyprima/Maelle/commit/cf39307)).
+- **Edge marking only marks a polygon's outline.** Inside a polygon whose texture mixes opaque and translucent texels, the
+  polygon ID behind shows through. A renderer that just compares neighbouring IDs outlines the texels too, which put grey
+  lines on Solatorobo's clouds (**Software**, [`129c4ab`](https://github.com/michyprima/Maelle/commit/129c4ab)).
+- **Decal textures come out a level darker.** The blend is (texel × alpha + vertex × (63 - alpha)) / 64 in 6-bit levels,
+  rounded down (GBATEK), so an opaque texel ends up one level below its own color
+  ([`b16de4e`](https://github.com/michyprima/Maelle/commit/b16de4e)).
 - **T-junctions leave real gaps, and the DS draws them.** **Measured** with `tests/gpu3d`, which replays one frame of
   The Legend of Zelda: Spirit Tracks' first tunnel with its exact clip coordinates. Where one polygon's vertex sits on
   another's edge, rounding vertices to whole pixels opens a slit up to about 0.6 px wide. With anti-aliasing on, the
@@ -85,6 +113,10 @@ also true of a DSi running DS software, unless noted. See [Hardware notes](Hardw
 - **A translucent pixel over a clear pixel with alpha 0 isn't blended.** Its color is written as it is. Bowser's
   Inside Story's sky before a Giant Battle turns grey if it's blended with the clear color (**Software**,
   [`932c7a7`](https://github.com/michyprima/Maelle/commit/932c7a7)).
+- **Compressed textures can point past the 6 palette slots.** A block's palette offset adds up to 0xFFFC to the texture's
+  palette base. WarioWare: Touched!'s map has blocks like that, used or not. Maelle wraps addresses at 128 KB and reads slots
+  6 and 7 as unmapped, as melonDS does. GBATEK doesn't say what's there, so it's **unverified**
+  ([`06e32ab`](https://github.com/michyprima/Maelle/commit/06e32ab)).
 - **Display capture keeps 5 bits per channel.** The 3D engine outputs 6-bit colours. A game that alternates showing live
   3D with a capture of it shows the captured frames exactly one 6-bit step darker on every channel. Phantom
   Hourglass's boat intro does this at 30 Hz on each screen, and on a TV over smooth water it reads as a blink. The real
@@ -136,6 +168,10 @@ Still open: source A's alpha in blends, NDMA mode 9 started mid-frame, and wheth
   ([`9e43a8f`](https://github.com/michyprima/Maelle/commit/9e43a8f)).
 - **BG2 and BG3 rotation and scaling parameters start as the identity matrix.** Bitmap-mode homebrew relies on that and
   never writes them ([`d5deba9`](https://github.com/michyprima/Maelle/commit/d5deba9)).
+- **Games change OAM, palettes and VRAM in the middle of a frame.** Contra 4 rewrites OAM at lines 30, 62, 94, 126 and 158
+  to show more sprites than it holds ([`7ca0315`](https://github.com/michyprima/Maelle/commit/7ca0315)). Golden Sun: Dark Dawn's
+  title shows the same row of VRAM on every line, and an H-blank DMA refills it each time
+  ([`4f1e9c5`](https://github.com/michyprima/Maelle/commit/4f1e9c5)). A renderer that runs behind the CPU has to keep up with both.
 - On the GBA, transparent sprite pixels can still lower the priority under them, so rows with nothing opaque can't
   be skipped as they can on the DS ([`ffe09f8`](https://github.com/michyprima/Maelle/commit/ffe09f8)).
 
@@ -169,6 +205,17 @@ From GBATEK, melonDS and DeSmuME where noted, with no game or real hardware chec
 - **Memory Expansion Pak:** 8 MB at 0x9000000, with a lock register at 0x8240000.
 - **GBA carts with GPIO:** rumble is on pin 3 (WarioWare: Twisted, Drill Dozer). The Boktai solar sensor is a counter
   read through the pins. Both work with the cart in the slot in DS mode and in GBA mode.
+- **WarioWare: Twisted's gyro** is on the same pins. A pulse on pin 0 takes a sample and puts its first bit on pin 2, and each
+  falling edge of pin 1 brings the next. At rest it reads 0x6C0, and higher when turned clockwise (GBATEK). mGBA puts the
+  first bit out only at the first edge, which gives the game half the value. The game's own routine reads each bit before
+  taking the clock low (checked on a Mac, not on a Wii U, [`0dca80b`](https://github.com/michyprima/Maelle/commit/0dca80b)).
+- **The tilt sensor** (Yoshi Topsy-Turvy, Koro Koro Puzzle) takes a sample when 0x55 is written to 0xE008000 and then 0xAA to
+  0xE008100. It's read back at 0xE008200-0xE008500. At rest it reads 0x392 and 0x3A0, and changes by 79 per g, as in mGBA
+  (**Unverified**, [`0dca80b`](https://github.com/michyprima/Maelle/commit/0dca80b)).
+- **WarioWare: Twisted pulses its motor about 30 times a frame,** so checking the pin once a frame can miss a buzz.
+- **The DS menu passes the slot between the CPUs many times a frame** through `EXMEMCNT`, and so does Arkanoid DS with its
+  paddle. An emulator that remaps the whole slot each time loses a lot of speed
+  ([`dfcdb5d`](https://github.com/michyprima/Maelle/commit/dfcdb5d), [`ec13206`](https://github.com/michyprima/Maelle/commit/ec13206)).
 
 ## Cartridges
 
@@ -186,11 +233,17 @@ From GBATEK, melonDS and DeSmuME where noted, with no game or real hardware chec
     addresses mirror past the chip's size.
   - On FLASH, 02 (page program) only clears bits, DB erases a 256-byte page, D8 erases a 64 KB sector, and 0B reads
     after a dummy byte. Daigassou! Band-Brothers DX saves with erase and page program.
+    Its 8 MB chip comes with `BBDX1234` at 0x14 bytes into each of the last two 64 KB sectors, and the game shows a card
+    error on a blank one ([`023746f`](https://github.com/michyprima/Maelle/commit/023746f)).
 - **A blank save chip reads 0xFF.** Final Fantasy Crystal Chronicles: Ring of Fates only reads its EEPROM until it first
   saves, so an emulator that waits for a write to detect the chip still has to answer 0xFF
   ([`67ac705`](https://github.com/michyprima/Maelle/commit/67ac705)).
-- **A read with a 1-byte address and 1 data byte can only be EEPROM 0.5 KB.** The Simpsons Game starts that way, then writes
-  with command 0x02, which otherwise looks like 64 KB EEPROM ([`e784480`](https://github.com/michyprima/Maelle/commit/e784480)).
+- **A read with a 1-byte address and 1 data byte suggests EEPROM 0.5 KB, but doesn't prove it.** The Simpsons Game starts that
+  way, then writes with command 0x02, which otherwise looks like 64 KB EEPROM
+  ([`e784480`](https://github.com/michyprima/Maelle/commit/e784480)). We first thought nothing else did, but Bejeweled 3 and
+  Bejeweled Twist probe their 64 KB EEPROM the same way. A blank chip answers every probe with 0xFF, so only the first write
+  tells them apart: over 18 bytes (command, address and a 16-byte page) can't be 0.5 KB. Bejeweled's is 31
+  (**Software**, [`e4df72b`](https://github.com/michyprima/Maelle/commit/e4df72b)).
 - **Leaving SPI mode ends a save chip command.** Dementium II ends each command of its save type probe by setting
   AUXSPICNT back to ROM mode, not by sending a last byte without hold, as melonDS handles. Commands an EEPROM doesn't
   have, like the 9F chip ID, read 0xFF. Without both, the game says its save can't be accessed (**Software**,
@@ -252,3 +305,30 @@ The registers follow GBATEK, with its mirrors: 0-3 on a DS, 0-4 on a DS Lite (5-
   a gain of exactly 1. Its ARM9 scales each sample in place, 3 to 19 samples after the capture wrote it. An emulator that makes sound late
   in batches overwrites some processed samples with raw ones, and the echo never dies away
   ([`5f90345`](https://github.com/michyprima/Maelle/commit/5f90345)).
+
+## GBA mode
+
+- **Wait states matter to games.** Mario & Luigi: Superstar Saga grows the star that starts a battle by the V-blanks since its
+  last game frame. On a GBA those frames run past a V-blank. Without wait states they never do, so the star stays at size 0 and
+  the game waits forever (**Software**, [`aa214b6`](https://github.com/michyprima/Maelle/commit/aa214b6)). Counting them only for
+  code wasn't enough. Data accesses and DMA have to pay too, or the star still sticks on some frames
+  ([`14f194e`](https://github.com/michyprima/Maelle/commit/14f194e)).
+- **What we count,** from GBATEK and mGBA: code fetches and data accesses pay their region's wait states, from `WAITCNT` for the
+  cartridge and SRAM. A jump pays for refilling the pipeline. The prefetch buffer shortens data accesses outside the
+  cartridge. DMA stops the CPU for 2 cycles a unit plus its wait states. Along one route in Superstar Saga, the star's size
+  and the V-blank count match mGBA on all 9,800 frames. mGBA's own timing tests still go better in mGBA, with 1,768 of
+  2,020 passing against our 1,202.
+- **A BIOS replacement needs the BIOS's timing.** Superstar Saga's copies go through `CpuSet`, so one that takes no time sticks
+  the star again. Maelle's functions cost what the real BIOS's take when Maelle runs it, within 2% on 110 timed calls
+  ([`cf48083`](https://github.com/michyprima/Maelle/commit/cf48083)).
+- **Reading the BIOS from outside it gives the last opcode the BIOS fetched.** Byte and halfword reads get the bytes their
+  address picks, not always the low ones (GBATEK, and mGBA does the same). Superstar Saga reads through a null pointer
+  this way every frame of its battle transition ([`db841df`](https://github.com/michyprima/Maelle/commit/db841df)).
+- **The serial port with nothing plugged in,** **Measured** on a GBA SP with `tests/hlebios`: inputs read high once settled,
+  and `RCNT` reads 0x800F in General Purpose mode. Normal transfers on the internal clock finish, with ones shifted in.
+  Multi-Player transfers and ones on an external clock never end ([`b17dcaa`](https://github.com/michyprima/Maelle/commit/b17dcaa)).
+- **The noise channel is clocked at 524,288 Hz / r / 2^(s+1),** and sound lengths count up to 64, or 256 for the wave channel,
+  so a higher value plays for less time (GBATEK, [`6203046`](https://github.com/michyprima/Maelle/commit/6203046)).
+- **Pokémon Emerald runs its main loop from the ROM's first page,** which also holds the cart RTC's registers at
+  0x80000C4-0x80000C9. An emulator that takes that whole page out of its fast path to catch them slows every opcode fetch
+  ([`79de90e`](https://github.com/michyprima/Maelle/commit/79de90e)).

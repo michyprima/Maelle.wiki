@@ -22,6 +22,7 @@ Save Location.
 | FPS Limiter | On | Keeps games at their normal speed |
 | Sync to Display | On | Runs one frame for each display refresh, for smoother motion |
 | Keep ROM in RAM | On | **On** loads the whole game first. **Streaming** starts at once and loads it in the background. **Off** reads from the SD card, which can stutter. B cancels loading, and Restart reuses a ROM that's already in memory |
+| ARM9 Speed | Auto | How fast the DS's main CPU is counted. Auto runs it at full speed only in the few games known to need that. **Full (Slower)** does it in every DS game, and is worth trying when one freezes. It applies as soon as the game resumes |
 
 ## Graphics
 
@@ -30,7 +31,7 @@ Save Location.
 | GPU 3D Renderer | On | Draws 3D with the Wii U's GPU instead of the CPU |
 | Threaded 2D, Threaded 3D | On, 2 Threads | Spread drawing over more CPU cores. Only shown with GPU 3D Renderer off |
 | Fast 2D Threads | On | Draws 2D a little behind the game. Faster, slightly less accurate |
-| High-Resolution 3D | Off | Draws 3D at twice the width and height |
+| High-Resolution 3D | Off | Draws 3D at 2, 3 or 4 times the width and height. Higher is slower. It can be changed while a game runs |
 | GPU 3D Anti-Aliasing | DS-Style | Smooths 3D edges, in games that ask for it: as the DS does, with multisampling, or not at all |
 | Simulate Ghosting | Off | Blends each frame with the last one. See [Screens](Screens#screen-filter) |
 
@@ -80,4 +81,4 @@ See [Controls](Controls#changing-buttons-and-hotkeys).
 | Save Location | Next to ROM | [Where saves are kept](Saves-and-Save-States#save-location) |
 | Sync Saves with DSi | | Opens the [sync screen](Syncing-Saves-with-a-DSi) |
 | Manual | | Opens this manual |
-| About Maelle | | Version, build date, the manual's wiki version and credits |
+| About Maelle | | Version, build date, the manual's wiki version and credits. Its Memory Use screen shows where Maelle's memory goes, and how big a ROM still fits |

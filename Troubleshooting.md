@@ -8,6 +8,7 @@ Change one setting at a time, in this order, and restart the game after each:
 2. Fast CPU Timing off
 3. Sync to Display off
 4. GPU 3D Renderer off
+5. [ARM9 Speed](Settings#emulation) on Full, if the game freezes
 
 Change them under [This Game](Settings#settings-for-a-single-game), so other games stay fast. If the game runs in DSi mode,
 also try it with DSi Mode off.
@@ -16,10 +17,11 @@ also try it with DSi Mode off.
 
 | Problem | What to try |
 |---|---|
-| The game is slow | Check that JIT, Fast CPU Timing, GPU 3D Renderer and Fast 2D Threads are on, and that DSi Mode and High-Resolution 3D are off |
+| The game is slow | Check that JIT, Fast CPU Timing, GPU 3D Renderer and Fast 2D Threads are on, and that DSi Mode is off. Turn High-Resolution 3D down or off |
 | The game stutters as it loads things | Set Keep ROM in RAM to On |
 | "There isn't a free block of memory big enough" | Restart Maelle, then load the game first |
 | The game doesn't save | Try another [save type](Saves-and-Save-States#save-types), with the save backed up |
+| Bejeweled 3 or Bejeweled Twist can't access its game data | Delete its 512-byte `.sav` file, made by an older Maelle. The game makes a new one |
 | Progress is gone | Check [Save Location](Saves-and-Save-States#save-location), and that the save still has the ROM's name |
 | A flickering character or shadow | Turn on Simulate Ghosting |
 | Error loading BIOS, firmware or NAND | Check the [system files](DSi-Mode-and-System-Files), or turn DSi Mode off and Direct Boot on |

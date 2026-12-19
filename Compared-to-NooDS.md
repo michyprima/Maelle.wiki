@@ -16,7 +16,7 @@ Everything Maelle adds to or changes in [NooDS](https://github.com/Hydr8gon/NooD
 - Games that keep changing 3D textures no longer slow down
 
 ## GPU 3D renderer features
-- High-resolution 3D
+- High-resolution 3D at 2, 3 or 4 times the DS's size, also in games that show 3D on both screens
 - DS-style anti-aliasing, with an optional multisampling mode
 - Edge marking, fog, shadows, toon and highlight shading, and wireframe
 
@@ -48,6 +48,9 @@ Everything Maelle adds to or changes in [NooDS](https://github.com/Hydr8gon/NooD
 - The 3D layer scrolls with BG0HOFS (Mario Kart DS's character select)
 - The display swap applies to each line (Phantom Hourglass's map)
 - Running timers read like the hardware's (Phantom Hourglass's dungeon echo)
+- Clipped polygons and shading between vertices as a DSi draws them, checked with a test ROM, and depth worked out
+  like melonDS's
+- ARM9 Speed setting, to count the ARM9 at full speed in every DS game. Games known to need it get it by themselves
 - DLDI patched only in homebrew, as melonDS does (Final Fantasy Crystal Chronicles: Ring of Fates' main menu)
 - The power management chip, so the DS menu can turn the system off after its settings change, going back to the file
   browser
@@ -56,6 +59,11 @@ Everything Maelle adds to or changes in [NooDS](https://github.com/Hydr8gon/NooD
 - Game Boy and Game Boy Color games run in GBA mode through MiGoomba, built into the app, with battery saves
 - GBA cartridge clock, also for Pokémon Ruby, Sapphire and Emerald hacks that add one and for Goomba Color's MBC3 clocks
 - Rumble in GBA and Game Boy carts that have it, and GBA solar sensor carts, also with the DSi setting on
+- Motion controls with the GamePad, for GBA carts with a gyro or tilt sensor (WarioWare: Twisted!, Yoshi Topsy-Turvy)
+- GBA memory wait states and DMA timing, which weren't counted before
+- Every GBA BIOS function works without a BIOS file, with close to the real one's timing
+- The GBA's noise channel at the right pitch, and sounds that stop when they should
+- The GBA's serial port, with nothing plugged in
 
 ## ROM loading
 - "Keep ROM in RAM" can load the whole ROM first, with progress and cancel, or stream it in the background
@@ -112,7 +120,7 @@ Everything Maelle adds to or changes in [NooDS](https://github.com/Hydr8gon/NooD
 - Splash screen on the TV and GamePad while Maelle loads
 - Optional Screen Frame setting: the space around the screens looks like a DSi, in any of its eight colours, with
   working lights: wireless for Wi-Fi, and charge and power for the GamePad's battery
-- Version shown in the menus, and an About screen with the build date
+- Version shown in the menus, and an About screen with the build date and a Memory Use screen
 - This manual built in, under Settings > Maelle > Manual
 - A new icon
 

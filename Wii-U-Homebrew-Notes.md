@@ -43,6 +43,8 @@ Tested with a small test app before any JIT work:
 - **Memory latency dominates.** Copying a 1 KB line took about 7 µs from write-allocate misses, and copying a 786 KB frame
   took 1.7 ms. Claiming cache blocks with `dcbz` before overwriting them helps a lot: writing GPU vertices went from 3.3
   to 1.3 ms a frame ([`4e1d73b`](https://github.com/michyprima/Maelle/commit/4e1d73b)).
+- **Tables a multiple of 4 MB apart share cache sets.** Writing the same entries of all six of Maelle's memory maps in one loop
+  was slower than one or two maps at a time ([`dfcdb5d`](https://github.com/michyprima/Maelle/commit/dfcdb5d)).
 - **`dcbt` prefetching made things slower** in every place tried.
 - **Code size costs more than calls.** The L1 instruction cache is 32 KB. Inlining memory accesses into generated code
   cut calls but grew the code and lost speed. Shrinking generated code was the strongest speedup found.
@@ -151,6 +153,13 @@ Tested with a small test app before any JIT work:
 - **Flushing many vertices costs time on the CPU.** About 800 KB a frame was most of the cost of sending draws.
 - **Tiled render targets draw faster than linear ones,** about 0.9 ms a frame in a heavy scene. Keep linear only what the
   CPU reads ([`922c4a8`](https://github.com/michyprima/Maelle/commit/922c4a8)).
+- **Put the render targets the GPU uses most in MEM1.** With 4x 3D in Pokémon Black 2, moving color, attributes and depth there
+  from MEM2 took the GPU from 12.9 to 9.2 ms a frame in one place and from 13.3 to 10.1 ms in another. WHB takes all of MEM1
+  for itself, but its `GfxHeapAllocMEM1` gives some back. It's in libwut, though not in its headers. With a 1080p TV, 13.4 MB
+  were left ([`92e24cc`](https://github.com/michyprima/Maelle/commit/92e24cc)).
+- **Vertices land on a grid of 1/256 of a pixel, probably by rounding down.** Two polygons sharing an edge at exactly 45 degrees
+  showed a crack between them, until positions were moved 1/512 of a pixel further. That fits the crack, but wasn't
+  measured on its own ([`21abd03`](https://github.com/michyprima/Maelle/commit/21abd03)).
 - **`GX2_PRIMITIVE_MODE_QUADS` exists** and takes 4 vertices a quad instead of 6
   ([`d603504`](https://github.com/michyprima/Maelle/commit/d603504)).
 - **The TV's and GamePad's scan buffers keep their pixels between frames.** Only redraw what changed
@@ -184,6 +193,7 @@ Tested with a small test app before any JIT work:
 - **If the GamePad is off when the app starts, WHB gives it no display buffer,** and it stays black after it's turned on.
   Set one up whenever the GamePad's display mode differs from the one the current buffer is for, and again after getting
   the foreground back, since WHB sets up its own then ([`a464d0e`](https://github.com/michyprima/Maelle/commit/a464d0e)).
+  Anything you took from its MEM1 heap has to be allocated again then too, and what it held is lost.
 - **With the TV set to 4:3 at 480i/480p, `WHBGfxInit` gives the TV a 640x480 buffer.** A layout worked out for 854x480 is
   squeezed to three quarters of its width ([`11a16d5`](https://github.com/michyprima/Maelle/commit/11a16d5)).
 - **A connected GamePad costs about 0.2-0.35 ms of CPU a frame** for the system's streaming, in any screen arrangement.

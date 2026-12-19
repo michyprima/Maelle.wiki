@@ -56,6 +56,13 @@ here too, and some puzzles need it. The screens are black while it's closed. GBA
   Camera turns its pictures too.
 - **Headphones:** DSi titles can tell when headphones are plugged into the GamePad.
 
+## Motion controls in GBA games
+
+Some GBA cartridges have a motion sensor, and the GamePad stands in for it. Hold it facing you, like a GBA.
+
+- **WarioWare: Twisted!:** turn the GamePad like a steering wheel.
+- **Yoshi Topsy-Turvy, Koro Koro Puzzle:** tilt the GamePad.
+
 ## GBA slot accessories
 
 Choose one in Settings > Console > Accessory, then restart the game. They need DSi Mode off and no GBA game in the slot.

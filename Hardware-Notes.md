@@ -7,7 +7,7 @@ homebrew, or the Wii U.
 | Page | What's in it |
 |---|---|
 | [ARM CPUs on the DS and DSi](ARM-CPUs-on-the-DS-and-DSi) | Instruction edge cases measured on real ARM9 and ARM7 cores, CPU speeds, caches, and the timing races games depend on |
-| [DS hardware](DS-Hardware) | 2D, the 3D engine, the display FIFO, the geometry FIFO, slot-2 accessories, cartridge saves, the GBA cart RTC |
+| [DS hardware](DS-Hardware) | 2D, the 3D engine, the display FIFO, the geometry FIFO, slot-2 accessories, cartridge saves, the GBA cart RTC, GBA mode |
 | [DSi hardware](DSi-Hardware) | NDMA, the microphone, MBK9, SCFG, SD/MMC, AES, the MCU, the touchscreen controller, cameras, GPIO, DSP, DSi cartridges |
 | [DSi system software](DSi-System-Software) | What the DSi menu and launcher set up for a title, and what DSi Sound, DSi Camera, Flipnote Studio and System Settings expect |
 | [Games that depend on hardware details](Games-and-Hardware-Details) | Games that break if one specific detail is wrong |
@@ -58,6 +58,13 @@ These are the places where a common source, or NooDS before this fork, did somet
 | POWCNT1 display swap | NooDS: one value for the whole frame | Applies to each line | Software (Phantom Hourglass) |
 | Running timer's counter | NooDS: read 0000 for up to a tick before the overflow | Reads FFFF until the overflow | Software (Phantom Hourglass) |
 | Save chip status and write enable | NooDS: status always 0, write enable ignored | Writes need command 06 first, and 05 reads the latch and protection bits | GBATEK and ST's M95040 datasheet |
+| Clipped 3D vertices | NooDS: fraction cut off | Rounded to the nearest unit | Measured on a DSi |
+| Vertex colors widened to 9 bits | NooDS: 8c | 8c + 7, with 0 staying 0 | Measured on a DSi |
+| Z between vertices | NooDS: interpolated finely | In coarse steps, as melonDS does | Software (Pokémon Black 2, one frame replayed on a DSi) |
+| GBA wait states | NooDS: none | Code, data and DMA all pay them | GBATEK and mGBA; Software (Superstar Saga) |
+| GBA noise channel | NooDS: 8 times too slow | 524,288 Hz / r / 2^(s+1) | GBATEK |
+| GBA sound lengths | NooDS: counted down from the value | Count up to 64, or 256 for the wave channel | GBATEK |
+| WarioWare: Twisted's gyro | mGBA: first bit at the first clock edge | First bit at the start pulse | Unverified: from the game's own routine |
 | `DIVCNT` division-by-zero bit | Maelle (briefly): computed only when the result was read | Must be correct when `DIVCNT` is read too | Software |
 | DSP nearest-neighbour scaler | melonDS: steps down by the rectangle's width | The picture's width (only matters for rectangles narrower than the picture) | Unverified: from reading the code |
 | DSP bilinear scaler | melonDS: loads the same line twice | Blends with the line below | Unverified: from reading the code |

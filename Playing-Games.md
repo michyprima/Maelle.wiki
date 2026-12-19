@@ -5,7 +5,7 @@ Games are listed by their titles, with tags for things like publisher, region an
 | Button | What it does |
 |---|---|
 | A | Open the folder or start the game |
-| B | Go to the folder above |
+| B | Go to the folder above, with the one you left selected |
 | X | [Settings](Settings) |
 | Y | Start in this folder from now on |
 | − | [Launch options](#launch-options) |
@@ -53,8 +53,8 @@ GBA games run without any system files. A GBA BIOS is optional.
 Game Boy and Game Boy Color games run in GBA mode in [MiGoomba](https://github.com/michyprima/migoomba), which is built
 in. Press L and R together in a game to open MiGoomba's own menu.
 
-GBA cartridges with a clock, rumble or a solar sensor are supported, and so are Game Boy games with rumble. They work with
-DSi Mode on too. The clock also works in Pokémon Ruby, Sapphire and Emerald hacks that add one, and for Goomba Color's MBC3
+GBA cartridges with a clock, rumble, a solar sensor or [motion controls](Controls#motion-controls-in-gba-games) are
+supported, and so are Game Boy games with rumble. They work with DSi Mode on too. The clock also works in Pokémon Ruby, Sapphire and Emerald hacks that add one, and for Goomba Color's MBC3
 clocks.
 
 ### A GBA game in the DS's GBA slot
