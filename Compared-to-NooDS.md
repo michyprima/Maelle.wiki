@@ -73,6 +73,7 @@ Everything Maelle adds to or changes in [NooDS](https://github.com/Hydr8gon/NooD
 
 ## Wii U support
 - TV + GamePad screen arrangements, with the top screen on the TV and the bottom one on the GamePad
+- TV Only screen arrangements, with both screens on the TV and only the bottom one on the GamePad
 - The GamePad can be turned on and off during a game
 - Pro Controller and Classic Controller support
 - A 640x480 layout for TVs set to 4:3 in the Wii U's settings
