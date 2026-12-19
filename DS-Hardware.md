@@ -208,10 +208,10 @@ From GBATEK, melonDS and DeSmuME where noted, with no game or real hardware chec
 - **WarioWare: Twisted's gyro** is on the same pins. A pulse on pin 0 takes a sample and puts its first bit on pin 2, and each
   falling edge of pin 1 brings the next. At rest it reads 0x6C0, and higher when turned clockwise (GBATEK). mGBA puts the
   first bit out only at the first edge, which gives the game half the value. The game's own routine reads each bit before
-  taking the clock low (checked on a Mac, not on a Wii U, [`0dca80b`](https://github.com/michyprima/Maelle/commit/0dca80b)).
+  taking the clock low (**Software**, [`0dca80b`](https://github.com/michyprima/Maelle/commit/0dca80b)).
 - **The tilt sensor** (Yoshi Topsy-Turvy, Koro Koro Puzzle) takes a sample when 0x55 is written to 0xE008000 and then 0xAA to
-  0xE008100. It's read back at 0xE008200-0xE008500. At rest it reads 0x392 and 0x3A0, and changes by 79 per g, as in mGBA
-  (**Unverified**, [`0dca80b`](https://github.com/michyprima/Maelle/commit/0dca80b)).
+  0xE008100. It's read back at 0xE008200-0xE008500. At rest it reads 0x392 and 0x3A0, and changes by 79 per g, as in mGBA.
+  Yoshi Topsy-Turvy plays right with these values (**Software**, [`0dca80b`](https://github.com/michyprima/Maelle/commit/0dca80b)).
 - **WarioWare: Twisted pulses its motor about 30 times a frame,** so checking the pin once a frame can miss a buzz.
 - **The DS menu passes the slot between the CPUs many times a frame** through `EXMEMCNT`, and so does Arkanoid DS with its
   paddle. An emulator that remaps the whole slot each time loses a lot of speed

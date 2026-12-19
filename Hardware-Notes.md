@@ -64,7 +64,7 @@ These are the places where a common source, or NooDS before this fork, did somet
 | GBA wait states | NooDS: none | Code, data and DMA all pay them | GBATEK and mGBA; Software (Superstar Saga) |
 | GBA noise channel | NooDS: 8 times too slow | 524,288 Hz / r / 2^(s+1) | GBATEK |
 | GBA sound lengths | NooDS: counted down from the value | Count up to 64, or 256 for the wave channel | GBATEK |
-| WarioWare: Twisted's gyro | mGBA: first bit at the first clock edge | First bit at the start pulse | Unverified: from the game's own routine |
+| WarioWare: Twisted's gyro | mGBA: first bit at the first clock edge | First bit at the start pulse | GBATEK; Software (the game's own routine) |
 | `DIVCNT` division-by-zero bit | Maelle (briefly): computed only when the result was read | Must be correct when `DIVCNT` is read too | Software |
 | DSP nearest-neighbour scaler | melonDS: steps down by the rectangle's width | The picture's width (only matters for rectangles narrower than the picture) | Unverified: from reading the code |
 | DSP bilinear scaler | melonDS: loads the same line twice | Blends with the line below | Unverified: from reading the code |
