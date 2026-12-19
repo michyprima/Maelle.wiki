@@ -13,7 +13,6 @@ Everything Maelle adds to or changes in [NooDS](https://github.com/Hydr8gon/NooD
 - Faster memory access, 2D drawing, display capture, audio mixing, geometry processing and VRAM switching
 - Screen scaling and ghosting done on the GPU
 - Controller input is read just before each frame, so games see a press up to a frame sooner
-- Games that keep changing 3D textures no longer slow down
 
 ## GPU 3D renderer features
 - High-resolution 3D at 2, 3 or 4 times the DS's size, also in games that show 3D on both screens
@@ -126,25 +125,14 @@ Everything Maelle adds to or changes in [NooDS](https://github.com/Hydr8gon/NooD
 
 ## Fixes
 - 3D alpha test and rear-plane bitmaps, which weren't emulated before, in both 3D renderers
-- Fixed rare freezes and GPU hangs, including freezes after loading a state and a stall caused by Aroma's file
-  redirection
+- Games no longer freeze now and then after loading a state
 - Bitmap mode homebrew no longer shows a single stretched pixel
 - A stale object window on the first frame after the display turns back on
 
 ## Fixes for specific games
-- Mario Kart DS: kart shadows, name tags over the sky, Rainbow Road, Waluigi Pinball tunnel sounds
-- Phantom Hourglass: streamed music clicks
-- Phantom Hourglass and Spirit Tracks: invisible Force Gems with the GPU renderer
-- Bowser's Inside Story: black lines, top screen glitches, and in Giant Battles the grey sky, slow motion, the fire
-  breath not charging from the blow hotkey, black screens with Skip Frames, and touches in states from other systems
+- Bowser's Inside Story: black screens with Skip Frames in Giant Battles, and touches in states from other systems
 - Dementium II: save that couldn't be accessed on the next boot
 - Plants vs. Zombies: missing 3D menu text
-- Metal Slug 7: slow motion and 1-2 fps stutters
-- Hero of Sparta: slow motion in the minotaur fight
-- Castlevania: Dawn of Sorrow: touch in DSi mode
-- Korg DS-10+: touch. KORG M01: blinking sprites
-- Portrait of Ruin: box around the Invisible Man with the GPU renderer
-- Games that read the SDK's V-blank count no longer skip frames with Fast CPU Timing
 
 ## For developers
 - Debug build variants for profiling, frame timing and diagnosing freezes (`build-wiiu-debug.sh`)
